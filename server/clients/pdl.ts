@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { debug } from "@/server/debug";
 import { RateLimitedError, ServiceUnavailableError, UpstreamError } from "@/server/errors";
 import { getHireSearchConfig } from "@/server/env";
 
@@ -94,7 +95,7 @@ export function createPdlClient({ apiKey, fetchImpl = fetch }: ClientOptions) {
       }
 
       if (response.status === 404) {
-        console.info("[pdl] Search finished: total=0 records=0");
+        debug("pdl search finished", "total=0 records=0");
         return { total: 0, records: [] };
       }
       if (response.status === 402) {
@@ -130,7 +131,7 @@ export function createPdlClient({ apiKey, fetchImpl = fetch }: ClientOptions) {
         console.error("[pdl] Response had an unexpected shape");
         throw new PdlError("PDL response had an unexpected shape", response.status);
       }
-      console.info(`[pdl] Search finished: total=${parsed.data.total} records=${parsed.data.data.length}`);
+      debug("pdl search finished", `total=${parsed.data.total} records=${parsed.data.data.length}`);
       return { total: parsed.data.total, records: parsed.data.data };
     },
   };

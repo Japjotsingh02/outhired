@@ -1,4 +1,5 @@
 import "server-only";
+import { debug } from "@/server/debug";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/server/db";
 import { parseJobPosting } from "@/server/services/jobParsing";
@@ -13,7 +14,7 @@ let warnedCacheDisabled = false;
 
 /** True when the cache is switched off; warns once per process the first time. */
 function skipCache(): boolean {
-  console.log(cacheDisabled(), 'check2');
+  debug("parse cache disabled", cacheDisabled());
   if (!cacheDisabled()) return false;
   if (!warnedCacheDisabled) {
     warnedCacheDisabled = true;

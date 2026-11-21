@@ -7,6 +7,10 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   ...pluginQuery.configs["flat/recommended"],
+  // Use debug() from server/debug.ts or lib/debugClient.ts instead of console.log.
+  { rules: { "no-console": ["warn", { allow: ["warn", "error"] }] } },
+  // CLI scripts print their result on purpose, and tests stub the console.
+  { files: ["scripts/**", "tests/**"], rules: { "no-console": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

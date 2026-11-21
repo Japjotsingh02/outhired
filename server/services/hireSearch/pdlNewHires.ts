@@ -1,4 +1,5 @@
 import "server-only";
+import { debug } from "@/server/debug";
 import { getPdlClient, type PdlClient } from "@/server/clients/pdl";
 import { countryFromLocation } from "@/server/services/hireSearch/country";
 import { buildPdlQuery, searchFingerprint } from "@/server/services/hireSearch/pdlQuery";
@@ -42,8 +43,9 @@ export function createPdlNewHiresSource(clientFactory: () => PdlClient = getPdlC
         untilMonth: input.untilMonth,
       });
       // Counts only: never a name, a URL or any other record content.
-      console.info(
-        `[hireSearch] PDL: total=${result.total} returned=${result.records.length} hires=${mapped.records.length} internal=${mapped.skippedInternal} invalid=${mapped.invalid}`,
+      debug(
+        "hire search pdl result",
+        `total=${result.total} returned=${result.records.length} hires=${mapped.records.length} internal=${mapped.skippedInternal} invalid=${mapped.invalid}`,
       );
       return {
         records: mapped.records,

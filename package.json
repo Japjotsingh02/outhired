@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "db:migrate:deploy": "prisma migrate deploy",
     "plan:set": "node --conditions=react-server --env-file=.env.local --import tsx scripts/set-plan.ts",
     "pdl:smoke": "node --conditions=react-server --env-file=.env.local --import tsx scripts/pdl-smoke.ts",
-    "test": "npm run test:components && node --conditions=react-server --import tsx --test tests/dates.test.ts tests/dates.tz.test.ts tests/roles.test.ts tests/flow.test.ts tests/postedMonth.test.ts tests/ssrf.test.ts tests/profile.test.ts tests/profileGate.test.ts tests/parsedJobRepo.test.ts tests/hireSearchPure.test.ts tests/pdlQuery.test.ts tests/pdlRecord.test.ts tests/pdlClient.test.ts tests/hireSearchService.test.ts tests/errorHandling.test.ts tests/queries.test.ts tests/credits.test.ts",
+    "test": "npm run test:components && node --conditions=react-server --import tsx --test tests/dates.test.ts tests/dates.tz.test.ts tests/roles.test.ts tests/flow.test.ts tests/postedMonth.test.ts tests/ssrf.test.ts tests/profile.test.ts tests/profileGate.test.ts tests/parsedJobRepo.test.ts tests/hireSearchPure.test.ts tests/pdlQuery.test.ts tests/pdlRecord.test.ts tests/pdlClient.test.ts tests/hireSearchService.test.ts tests/errorHandling.test.ts tests/queries.test.ts tests/credits.test.ts tests/debug.test.ts",
     "test:components": "node --import tsx --test tests/jobsQuery.test.tsx"
   },
   "dependencies": {
@@ -43,11 +45,15 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
     "jsdom": "29.1.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
