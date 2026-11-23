@@ -200,8 +200,8 @@ export function Workspace({
   const jobsLoading = jobsQuery.isPending;
   // No data and it failed: the whole list is an error. With data on screen, a failed refresh is only a note.
   const jobsError = jobsQuery.isError && jobsQuery.data === undefined;
-  // Set when a comparison was requested but the profile is incomplete.
-  const [compareMissing, setCompareMissing] = useState<string[] | null>(null);
+  // Set when the user asked to compare but the profile is incomplete.
+  const [pickedMissing, setCompareMissing] = useState<string[] | null>(null);
 
   const [shellView, setShellView] = useState<ShellView>(
     initialJobId ? "job" : section,
@@ -210,7 +210,9 @@ export function Workspace({
   const [activeTab, setActiveTab] = useState<ActiveTab>("candidates");
   const [activeCandId, setActiveCandId] = useState<string | null>(initialCandidateId ?? null);
   const [showAddJob, setShowAddJob] = useState(false);
-  const [matchCandidate, setMatchCandidate] = useState<DBCandidate | null>(null);
+  const [pickedCandidate, setMatchCandidate] = useState<DBCandidate | null>(null);
+  // Set once the user closes a compare panel that a ?compare= link opened, so it stays closed.
+  const [deepLinkDismissed, setDeepLinkDismissed] = useState(false);
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
@@ -222,15 +224,20 @@ export function Workspace({
     else setCompareMissing(profile?.missing ?? []);
   }
 
-  useEffect(() => {
-    if (!initialCompareCandidateId || jobs.length === 0 || !profile) return;
-    const candidate = jobs
-      .flatMap((job) => job.candidates)
-      .find((item) => item.id === initialCompareCandidateId);
-    if (!candidate) return;
-    if (profile.profileComplete) setMatchCandidate(candidate);
-    else setCompareMissing(profile.missing ?? []);
-  }, [initialCompareCandidateId, jobs, profile]);
+  // A ?compare=<id> link opens the comparison (or the "finish your profile" prompt) for that person.
+  // Derived from the URL and the loaded data on each render, not copied into state by an effect.
+  const deepLinkCandidate =
+    initialCompareCandidateId && profile && !deepLinkDismissed
+      ? (jobs.flatMap((job) => job.candidates).find((item) => item.id === initialCompareCandidateId) ?? null)
+      : null;
+  const matchCandidate = pickedCandidate ?? (deepLinkCandidate && profile?.profileComplete ? deepLinkCandidate : null);
+  const compareMissing =
+    pickedMissing ?? (deepLinkCandidate && profile && !profile.profileComplete ? (profile.missing ?? []) : null);
+
+  function closeCompare() {
+    setMatchCandidate(null);
+    setDeepLinkDismissed(true);
+  }
 
   function handleVote(candidateId: string, type: "YES" | "NO") {
     if (!activeJob) return;
@@ -328,7 +335,10 @@ export function Workspace({
 
         <main className="app-main" style={{ flex: 1, minWidth: 0, padding: "32px 36px 64px" }}>
           {compareMissing && (
-            <CompareProfilePrompt missing={compareMissing} onClose={() => setCompareMissing(null)} />
+            <CompareProfilePrompt missing={compareMissing} onClose={() => {
+                setCompareMissing(null);
+                setDeepLinkDismissed(true);
+              }} />
           )}
 
           {jobsError && !showAddJob && (
@@ -447,9 +457,9 @@ export function Workspace({
           candidateId={matchCandidate.id}
           candidateName={matchCandidate.name}
           jobTitle={matchJob.role}
-          onClose={() => setMatchCandidate(null)}
+          onClose={closeCompare}
           onProfileIncomplete={(missing) => {
-            setMatchCandidate(null);
+            closeCompare();
             setCompareMissing(missing);
           }}
         />
