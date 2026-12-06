@@ -17,7 +17,12 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", siteName: "OutHired" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    type: "website",
+    siteName: "OutHired",
+  },
 };
 
 // Reads the session to switch the header button, so this page is rendered per request.
@@ -33,9 +38,16 @@ export default async function HomePage() {
         <HowItWorks />
         <Features />
         <PrivacyBand />
-        <section id="pricing" className="mk-section" aria-labelledby="pricing-title">
+        <section
+          id="pricing"
+          className="mk-section"
+          aria-labelledby="pricing-title"
+        >
           <div className="mk-wrap">
-            <div className="mk-section-head" style={{ margin: "0 auto 44px", textAlign: "center" }}>
+            <div
+              className="mk-section-head"
+              style={{ margin: "0 auto 44px", textAlign: "center" }}
+            >
               <p className="mk-label">Pricing</p>
               <h2 id="pricing-title" style={{ marginTop: 14 }}>
                 Start free. Upgrade when the search gets serious.

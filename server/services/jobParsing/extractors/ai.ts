@@ -1,4 +1,5 @@
 import "server-only";
+import { debug } from "@/server/debug";
 import type { AIExtractionOutcome } from "@/types/jobParsing";
 import {
   AI_CONTENT_MAX_CHARS,
@@ -60,7 +61,7 @@ async function callGemini(
   geminiKey: string,
 ): Promise<GeminiAttempt> {
   let response: Response;
-  console.log("check6");
+  debug("gemini request");
   try {
     response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
@@ -102,7 +103,7 @@ async function callGemini(
     const result = (await response.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
-    console.log(result.candidates?.[0]?.content, "check7");
+    debug("gemini response", result.candidates?.[0]?.content);
     text = result.candidates?.[0]?.content?.parts?.[0]?.text;
   } catch (err) {
     const reason = errorMessage(err);

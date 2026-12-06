@@ -1,4 +1,5 @@
 import "server-only";
+import { debug } from "@/server/debug";
 import type {
   ExtractionLayer,
   FieldConfidence,
@@ -70,7 +71,7 @@ export async function parseJobPosting(
   }
 
   let failed = false;
-  console.log(needsAI, 'check3');
+  debug("needs AI", needsAI);
   if (needsAI) {
     const outcome = await extractWithAI(url, html);
     if (outcome.ok) {

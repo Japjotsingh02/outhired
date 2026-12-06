@@ -8,6 +8,7 @@ const KEY = "pdl_SECRET_KEY_123";
 
 const realError = console.error;
 const realInfo = console.info;
+const realLog = console.log;
 const realKey = process.env.PDL_API_KEY;
 
 let logs: string[] = [];
@@ -15,11 +16,13 @@ const capture = () => {
   logs = [];
   console.error = (...args: unknown[]) => void logs.push(args.map(String).join(" "));
   console.info = (...args: unknown[]) => void logs.push(args.map(String).join(" "));
+  console.log = (...args: unknown[]) => void logs.push(args.map(String).join(" "));
 };
 
 afterEach(() => {
   console.error = realError;
   console.info = realInfo;
+  console.log = realLog;
   if (realKey === undefined) delete process.env.PDL_API_KEY;
   else process.env.PDL_API_KEY = realKey;
 });

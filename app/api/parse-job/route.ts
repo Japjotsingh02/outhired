@@ -8,6 +8,7 @@ import {
   normalizeJobInput,
   parseJobPosting,
 } from "@/server/services/jobParsing";
+import { debug } from "@/server/debug";
 import { handle } from "@/server/http";
 import {
   AppError,
@@ -79,7 +80,7 @@ export const POST = handle(async (req: NextRequest) => {
   const url = normalizeJobInput(rawUrl);
   if (!(await isSafeUrl(url))) throw new BadRequestError("Invalid URL");
 
-  console.log(url, 'check1');
+  debug("parse-job url", url);
 
   const cached = await getFreshCachedJob(url);
   if (cached !== null) return NextResponse.json(withCompanyDomain(cached, url));

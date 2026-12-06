@@ -17,7 +17,8 @@ function ClearCacheOnUserChange() {
 
   useEffect(() => {
     if (status === "loading") return;
-    if (previous.current !== undefined && previous.current !== userId) queryClient.clear();
+    if (previous.current !== undefined && previous.current !== userId)
+      queryClient.clear();
     previous.current = userId;
   }, [status, userId, queryClient]);
 
@@ -31,7 +32,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ClearCacheOnUserChange />
         {children}
-        {process.env.NODE_ENV === "development" && <ReactQueryDevtools initialIsOpen={false} />}
+        {process.env.NODE_ENV === "development" && (
+          <ReactQueryDevtools initialIsOpen={false} />
+        )}
         <Toaster
           theme="dark"
           position="bottom-right"
